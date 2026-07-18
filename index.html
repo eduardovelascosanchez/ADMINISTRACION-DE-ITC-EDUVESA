@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semáforo de Vigencias · Red de Training Sites AHA</title>
+<style>
+  :root{
+    --purple-950:#241340; --purple-900:#2E1A52; --purple-800:#3B1F5E; --purple-600:#5A3D8A;
+    --purple-100:#EDE8F6; --purple-50:#F7F5FB;
+    --green:#3E8E4F; --green-soft:#E4F2E7;
+    --amber:#C98A1B; --amber-soft:#FBF0DA;
+    --red:#B84040; --red-soft:#F9E4E4;
+    --ink:#241F2E; --ink-soft:#6B6478; --line:#E3DEEE; --card:#FFFFFF;
+    --radius:14px;
+    --font-display:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    --font-body:"Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);background:var(--purple-50);color:var(--ink);min-height:100vh;display:flex}
+  button{font-family:inherit;cursor:pointer}
+
+  /* ---------- Sidebar ---------- */
+  aside{width:240px;min-height:100vh;background:var(--purple-950);color:#fff;padding:26px 18px;position:sticky;top:0;flex-shrink:0;display:flex;flex-direction:column}
+  .brand{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+  .brand-dot{width:38px;height:38px;border-radius:11px;background:var(--purple-800);display:grid;place-items:center;font-size:19px}
+  .brand h1{font-family:var(--font-display);font-size:16px;line-height:1.15;letter-spacing:.2px}
+  .brand small{display:block;font-size:10.5px;color:#B9ACD6;font-weight:400;margin-top:2px}
+  nav{margin-top:26px;display:flex;flex-direction:column;gap:3px}
+  nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#CFC4E6;
+    padding:10px 12px;border-radius:9px;font-size:13.5px;transition:background .15s,color .15s}
+  nav button:hover{background:var(--purple-900);color:#fff}
+  nav button.active{background:var(--purple-800);color:#fff;font-weight:600}
+  nav button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  nav .n-ico{width:20px;text-align:center}
+  .side-foot{margin-top:auto;padding-top:20px;font-size:10.5px;color:#8D7FB0;line-height:1.5}
+
+  /* ---------- Main ---------- */
+  main{flex:1;padding:30px 36px 60px;max-width:1200px}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+  .topbar h2{font-family:var(--font-display);font-size:26px;color:var(--purple-800)}
+  .topbar p{color:var(--ink-soft);font-size:13px;margin-top:4px;max-width:640px}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  .btn{border:0;border-radius:9px;padding:9px 15px;font-size:13px;font-weight:600;transition:filter .15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:focus-visible{outline:2px solid var(--purple-600);outline-offset:2px}
+  .btn-primary{background:var(--purple-800);color:#fff}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-ghost{background:#fff;color:var(--purple-800);border:1px solid var(--line)}
+  .btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
+  .btn-danger-ghost{background:#fff;color:var(--red);border:1px solid var(--line)}
+
+  /* ---------- Semáforo hero ---------- */
+  .semaforo{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+  .sem-card{border-radius:var(--radius);padding:20px 22px;color:#fff;position:relative;overflow:hidden}
+  .sem-card .big{font-family:var(--font-display);font-size:44px;font-weight:700;line-height:1}
+  .sem-card .lbl{font-size:12.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;opacity:.92;margin-bottom:8px}
+  .sem-card .sub{font-size:12px;opacity:.85;margin-top:6px}
+  .sem-verde{background:linear-gradient(135deg,#3E8E4F,#2F7040)}
+  .sem-amarillo{background:linear-gradient(135deg,#C98A1B,#A66F0F)}
+  .sem-rojo{background:linear-gradient(135deg,#B84040,#953030)}
+  .sem-card::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.10)}
+
+  /* ---------- Cards, tables ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+  .card h3{font-family:var(--font-display);font-size:15.5px;color:var(--purple-800);margin-bottom:14px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  select,input[type=text],input[type=date],input[type=number],textarea{
+    font-family:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  select:focus,input:focus,textarea:focus{outline:2px solid var(--purple-600);outline-offset:1px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:var(--purple-100);color:var(--purple-800);text-align:left;padding:9px 12px;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+  th:first-child{border-radius:8px 0 0 8px} th:last-child{border-radius:0 8px 8px 0}
+  td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700}
+  .chip::before{content:"";width:8px;height:8px;border-radius:50%}
+  .chip-verde{background:var(--green-soft);color:var(--green)} .chip-verde::before{background:var(--green)}
+  .chip-amarillo{background:var(--amber-soft);color:var(--amber)} .chip-amarillo::before{background:var(--amber)}
+  .chip-rojo{background:var(--red-soft);color:var(--red)} .chip-rojo::before{background:var(--red)}
+  .chip-neutral{background:var(--purple-100);color:var(--purple-600)}
+  .muted{color:var(--ink-soft);font-size:12px}
+  .empty{padding:34px;text-align:center;color:var(--ink-soft);font-size:13.5px;line-height:1.6}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .site-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .site-card h4{font-family:var(--font-display);font-size:14.5px;color:var(--purple-800);margin-bottom:4px}
+  .site-card .mini{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+  form.inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;margin-bottom:6px}
+  form.inline label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--ink-soft)}
+
+  /* ---------- Modal ---------- */
+  .modal-bg{position:fixed;inset:0;background:rgba(36,19,64,.55);display:none;place-items:center;z-index:50;padding:20px}
+  .modal-bg.open{display:grid}
+  .modal{background:#fff;border-radius:var(--radius);max-width:640px;width:100%;padding:24px;max-height:88vh;overflow:auto}
+  .modal h3{font-family:var(--font-display);color:var(--purple-800);font-size:17px;margin-bottom:12px}
+  .modal textarea{width:100%;min-height:220px;line-height:1.55;font-size:13px}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+
+  .note{background:var(--purple-100);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--purple-800);line-height:1.55;margin-bottom:16px}
+  .warn{background:var(--amber-soft);color:#8A5D0E}
+  .report-box{white-space:pre-wrap;font-size:13px;line-height:1.6;background:var(--purple-50);border:1px solid var(--line);border-radius:10px;padding:16px}
+
+  .toast{position:fixed;bottom:22px;right:22px;background:var(--purple-950);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;
+    opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1;transform:none}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (max-width:880px){
+    body{flex-direction:column}
+    aside{width:100%;min-height:0;position:static;padding:16px}
+    nav{flex-direction:row;overflow-x:auto;margin-top:12px}
+    nav button{white-space:nowrap}
+    .side-foot{display:none}
+    main{padding:20px 16px 50px}
+    .semaforo{grid-template-columns:1fr}
+    .grid-2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <div class="brand-dot">🚦</div>
+    <h1>Semáforo de Vigencias<small>Red de Training Sites AHA · AHA Training Central</small></h1>
+  </div>
+  <nav id="nav"></nav>
+  <div class="side-foot">
+    Herramienta administrativa.<br>Sin datos de pacientes (PHI).<br><br>
+    Todo caso 🔴 se verifica contra el <strong style="color:#CFC4E6">AHA Instructor Network</strong> antes de actuar.
+  </div>
+</aside>
+
+<main id="main"></main>
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Semáforo de Vigencias · aplicación de 7 módulos
+   Workflow "Haz Magia con Claude" · Dr. E. Velasco
+   Datos: solo administrativos de instructores. Cero PHI.
+   ============================================================ */
+
+const LS_KEY = 'semaforo_vigencias_v2';
+const DISCIPLINAS = ['BLS','ACLS','PALS','NRP','HeartSaver'];
+const HOY = () => new Date();
+
+let db = load();
+function load(){
+  try{ const raw = localStorage.getItem(LS_KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  return { sites:[], instructores:[], cursos:[], cuotas:[] };
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(db)); }catch(e){ toast('No se pudo guardar en este navegador'); } }
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtFecha(iso){ if(!iso) return '—'; const d=new Date(iso+'T12:00:00'); return d.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}); }
+function diasPara(iso){ const d=new Date(iso+'T12:00:00'); return Math.floor((d-HOY())/(1000*60*60*24)); }
+function estado(iso){ const d=diasPara(iso); return d<0 ? 'rojo' : d<=90 ? 'amarillo' : 'verde'; }
+function chip(est,extra){ const t={verde:'Vigente',amarillo:'Por vencer',rojo:'Vencida'}[est]; return `<span class="chip chip-${est}">${t}${extra??''}</span>`; }
+function siteName(id){ return (db.sites.find(s=>s.id===id)||{}).nombre || '—'; }
+
+/* Cada credencial de instructor: {disciplina, vence:'YYYY-MM-DD', verificado:false} */
+function credenciales(){ // filas planas instructor×credencial
+  const rows=[];
+  db.instructores.forEach(i => (i.credenciales||[]).forEach(c => rows.push({inst:i, cred:c})));
+  return rows;
+}
+
+/* ---------- Datos sintéticos de demostración ---------- */
+function seed(){
+  const sitesDef = ['CAMICC','CAMED','ACSUR','Código Azul','FACE Institute','SimGDL'];
+  db.sites = sitesDef.map(n=>({id:uid(), nombre:n, ciudad:['Guadalajara','CDMX','Monterrey','San José CR','Bogotá','Guadalajara'][sitesDef.indexOf(n)], coordinador:'(coordinación local)'}));
+  const nombres = ['I. Ramírez','L. Torres','M. Gutiérrez','R. Ochoa','A. Delgado','C. Fuentes','P. Navarro','S. Ibarra','D. Cárdenas','V. Montes','F. Aguirre','G. Padilla','H. Serrano','J. Camacho','K. Zamora','N. Valdés','O. Estrada','Q. Rosales'];
+  const off = d => { const x=new Date(); x.setDate(x.getDate()+d); return x.toISOString().slice(0,10); };
+  db.instructores = nombres.map((n,ix)=>{
+    const site = db.sites[ix % db.sites.length];
+    const nCred = 1 + (ix % 3);
+    const creds = [];
+    for(let k=0;k<nCred;k++){
+      const disc = DISCIPLINAS[(ix+k*2) % 4];
+      if(creds.some(c=>c.disciplina===disc)) continue;
+      // mezcla: algunos vencidos, varios por vencer, mayoría vigentes
+      const d = ix%7===0 ? -20-(ix*3) : ix%5===0 ? 15+(ix*4)%80 : 120+((ix*37)%500);
+      creds.push({disciplina:disc, vence:off(d), verificado:false});
+    }
+    return {id:uid(), nombre:n+' (sintético)', site:site.id, credenciales:creds};
+  });
+  db.cursos = [
+    {id:uid(), fecha:off(-12), disciplina:'BLS', site:db.sites[0].id, instructor:'I. Ramírez (sintético)', participantes:12},
+    {id:uid(), fecha:off(-6), disciplina:'NRP', site:db.sites[1].id, instructor:'M. Gutiérrez (sintético)', participantes:8},
+    {id:uid(), fecha:off(4), disciplina:'PALS', site:db.sites[2].id, instructor:'R. Ochoa (sintético)', participantes:10},
+    {id:uid(), fecha:off(9), disciplina:'ACLS', site:db.sites[0].id, instructor:'L. Torres (sintético)', participantes:14},
+  ];
+  db.cuotas = db.sites.slice(0,5).map((s,ix)=>({id:uid(), site:s.id, concepto:'Cuota anual de afiliación', estatus: ix%3===0?'pendiente':'pagada', fecha:off(-30-ix*10)}));
+  save(); render();
+  toast('Datos sintéticos cargados (marcados como tal)');
+}
+
+/* ============================================================ MÓDULOS */
+const MODULOS = [
+  {id:'panel', ico:'🚦', nombre:'Panel · Semáforo'},
+  {id:'sites', ico:'🏥', nombre:'Training Sites'},
+  {id:'cursos', ico:'📅', nombre:'Cursos'},
+  {id:'instructores', ico:'👥', nombre:'Instructores'},
+  {id:'cuotas', ico:'💳', nombre:'Cuotas'},
+  {id:'recordatorios', ico:'🔔', nombre:'Recordatorios'},
+  {id:'reportes', ico:'📄', nombre:'Reportes y respaldo'},
+];
+let vista = 'panel';
+let filtro = {site:'', disc:'', est:''};
+
+function nav(){
+  document.getElementById('nav').innerHTML = MODULOS.map(m=>
+    `<button class="${vista===m.id?'active':''}" onclick="go('${m.id}')"><span class="n-ico">${m.ico}</span>${m.nombre}</button>`).join('');
+}
+function go(v){ vista=v; render(); }
+
+function render(){ nav(); document.getElementById('main').innerHTML = VISTAS[vista](); }
+
+const VISTAS = {
+
+/* ---------- 1 · PANEL ---------- */
+panel(){
+  const rows = credenciales();
+  const c = {verde:0, amarillo:0, rojo:0};
+  rows.forEach(r=>c[estado(r.cred.vence)]++);
+  const filtered = rows.filter(r=>
+    (!filtro.site || r.inst.site===filtro.site) &&
+    (!filtro.disc || r.cred.disciplina===filtro.disc) &&
+    (!filtro.est || estado(r.cred.vence)===filtro.est)
+  ).sort((a,b)=>diasPara(a.cred.vence)-diasPara(b.cred.vence));
+
+  const tabla = filtered.length ? `<table>
+    <thead><tr><th>Instructor</th><th>Site</th><th>Disciplina</th><th>Vence</th><th>Días</th><th>Estado</th><th>Verificación AHA</th></tr></thead>
+    <tbody>${filtered.map(r=>{
+      const est = estado(r.cred.vence), d = diasPara(r.cred.vence);
+      const verif = est==='rojo'
+        ? `<label style="font-size:12px;display:flex;gap:6px;align-items:center;cursor:pointer">
+             <input type="checkbox" ${r.cred.verificado?'checked':''} onchange="toggleVerif('${r.inst.id}','${r.cred.disciplina}')">
+             ${r.cred.verificado?'Cotejada vs fuente oficial':'Pendiente de cotejar'}</label>`
+        : `<span class="muted">—</span>`;
+      return `<tr><td><strong>${esc(r.inst.nombre)}</strong></td><td>${esc(siteName(r.inst.site))}</td>
+        <td><span class="chip chip-neutral">${r.cred.disciplina}</span></td>
+        <td>${fmtFecha(r.cred.vence)}</td><td>${d<0?`<strong style="color:var(--red)">${d}</strong>`:d}</td>
+        <td>${chip(est)}</td><td>${verif}</td></tr>`;
+    }).join('')}</tbody></table>`
+    : `<div class="empty">Sin credenciales que mostrar con estos filtros.<br>Si la base está vacía, carga los <strong>datos sintéticos de demostración</strong> o registra instructores en su módulo.</div>`;
+
+  return `
+  <div class="topbar">
+    <div><h2>Panel · Semáforo de vigencias</h2>
+      <p>Clasificación por credencial: 🟢 vigente · 🟡 vence en ≤90 días · 🔴 vencida. Los casos 🔴 requieren cotejo contra el AHA Instructor Network antes de cualquier comunicación.</p></div>
+    <div class="top-actions">
+      <button class="btn btn-ghost" onclick="seed()">Cargar datos sintéticos</button>
+    </div>
+  </div>
+  <div class="semaforo">
+    <div class="sem-card sem-verde"><div class="lbl">Vigentes</div><div class="big">${c.verde}</div><div class="sub">credenciales con más de 90 días</div></div>
+    <div class="sem-card sem-amarillo"><div class="lbl">Por vencer</div><div class="big">${c.amarillo}</div><div class="sub">renovar en los próximos 90 días</div></div>
+    <div class="sem-card sem-rojo"><div class="lbl">Vencidas</div><div class="big">${c.rojo}</div><div class="sub">acción inmediata + cotejo vs AHA</div></div>
+  </div>
+  <div class="card">
+    <h3>Detalle por credencial</h3>
+    <div class="filters">
+      <select onchange="filtro.site=this.value;render()">${['<option value="">Todos los sites</option>',...db.sites.map(s=>`<option value="${s.id}" ${filtro.site===s.id?'selected':''}>${esc(s.nombre)}</option>`)].join('')}</select>
+      <select onchange="filtro.disc=this.value;render()">${['<option value="">Todas las disciplinas</option>',...DISCIPLINAS.map(d=>`<option ${filtro.disc===d?'selected':''}>${d}</option>`)].join('')}</select>
+      <select onchange="filtro.est=this.value;render()">
+        <option value="">Todos los estados</option>
+        <option value="rojo" ${filtro.est==='rojo'?'selected':''}>🔴 Vencidas</option>
+        <option value="amarillo" ${filtro.est==='amarillo'?'selected':''}>🟡 Por vencer</option>
+        <option value="verde" ${filtro.est==='verde'?'selected':''}>🟢 Vigentes</option>
+      </select>
+    </div>
+    ${tabla}
+  </div>`;
+},
+
+/* ---------- 2 · SITES ---------- */
+sites(){
+  const cards = db.sites.length ? db.sites.map(s=>{
+    const insts = db.instructores.filter(i=>i.site===s.id);
+    const creds = insts.flatMap(i=>i.credenciales||[]);
+    const rojos = creds.filter(cr=>estado(cr.vence)==='rojo').length;
+    const amar = creds.filter(cr=>estado(cr.vence)==='amarillo').length;
+    return `<div class="site-card">
+      <h4>${esc(s.nombre)}</h4>
+      <div class="muted">${esc(s.ciudad||'')} · ${esc(s.coordinador||'')}</div>
+      <div class="mini">
+        <span class="chip chip-neutral">${insts.length} instructores</span>
+        ${rojos?`<span class="chip chip-rojo">${rojos} vencidas</span>`:''}
+        ${amar?`<span class="chip chip-amarillo">${amar} por vencer</span>`:''}
+        ${!rojos&&!amar?`<span class="chip chip-verde">al corriente</span>`:''}
+      </div>
+      <div style="margin-top:12px"><button class="btn btn-danger-ghost btn-sm" onclick="delSite('${s.id}')">Eliminar</button></div>
+    </div>`;
+  }).join('') : `<div class="empty" style="grid-column:1/-1">Aún no hay Training Sites registrados.</div>`;
+
+  return `
+  <div class="topbar"><div><h2>Training Sites</h2><p>Los sites de la red con su estado agregado de vigencias.</p></div></div>
+  <div class="card"><h3>Registrar site</h3>
+    <form class="inline" onsubmit="return addSite(event)">
+      <label>Nombre<input type="text" id="s_nombre" required placeholder="p. ej. CAMICC"></label>
+      <label>Ciudad<input type="text" id="s_ciudad" placeholder="p. ej. Guadalajara"></label>
+      <label>Coordinación<input type="text" id="s_coord" placeholder="rol o área (sin datos personales)"></label>
+      <button class="btn btn-primary" type="submit">Agregar site</button>
+    </form>
+    <div class="muted">Registra el rol de contacto, no datos personales (correo/teléfono) en esta herramienta.</div>
+  </div>
+  <div class="grid-cards">${cards}</div>`;
+},
+
+/* ---------- 3 · CURSOS ---------- */
+cursos(){
+  const rows = [...db.cursos].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const tabla = rows.length ? `<table>
+    <thead><tr><th>Fecha</th><th>Disciplina</th><th>Site</th><th>Instructor</th><th>Participantes</th><th></th></tr></thead>
+    <tbody>${rows.map(cu=>`<tr>
+      <td>${fmtFecha(cu.fecha)} ${diasPara(cu.fecha)>=0?'<span class="chip chip-neutral">próximo</span>':''}</td>
+      <td><span class="chip chip-neutral">${cu.disciplina}</span></td>
+      <td>${esc(siteName(cu.site))}</td><td>${esc(cu.instructor)}</td><td>${cu.participantes||'—'}</td>
+      <td><button class="btn btn-danger-ghost btn-sm" onclick="delCurso('${cu.id}')">Eliminar</button></td></tr>`).join('')}</tbody></table>`
+    : `<div class="empty">Sin cursos registrados.</div>`;
+  return `
+  <div class="topbar"><div><h2>Cursos</h2><p>Registro de cursos impartidos y programados en la red.</p></div></div>
+  <div class="card"><h3>Registrar curso</h3>
+    <form class="inline" onsubmit="return addCurso(event)">
+      <label>Fecha<input type="date" id="c_fecha" required></label>
+      <label>Disciplina<select id="c_disc">${DISCIPLINAS.map(d=>`<option>${d}</option>`).join('')}</select></label>
+      <label>Site<select id="c_site">${db.sites.map(s=>`<option value="${s.id}">${esc(s.nombre)}</option>`).join('')}</select></label>
+      <label>Instructor<input type="text" id="c_inst" required placeholder="nombre del instructor"></label>
+      <label>Participantes<input type="number" id="c_part" min="1" placeholder="n.º"></label>
+      <button class="btn btn-primary" type="submit">Agregar curso</button>
+    </form>
+  </div>
+  <div class="card"><h3>Historial</h3>${tabla}</div>`;
+},
+
+/* ---------- 4 · INSTRUCTORES ---------- */
+instructores(){
+  const rows = [...db.instructores].sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  const tabla = rows.length ? `<table>
+    <thead><tr><th>Instructor</th><th>Site</th><th>Credenciales</th><th></th></tr></thead>
+    <tbody>${rows.map(i=>`<tr>
+      <td><strong>${esc(i.nombre)}</strong></td><td>${esc(siteName(i.site))}</td>
+      <td>${(i.credenciales||[]).map(cr=>`<span class="chip chip-${estado(cr.vence)}" title="vence ${fmtFecha(cr.vence)}">${cr.disciplina} · ${fmtFecha(cr.vence)}</span>`).join(' ')||'<span class="muted">sin credenciales</span>'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-sm" onclick="modalCred('${i.id}')">+ credencial</button>
+        <button class="btn btn-danger-ghost btn-sm" onclick="delInst('${i.id}')">Eliminar</button></td></tr>`).join('')}</tbody></table>`
+    : `<div class="empty">Sin instructores registrados. Agrega el primero o carga los datos sintéticos desde el Panel.</div>`;
+  return `
+  <div class="topbar"><div><h2>Instructores</h2><p>Nombre profesional, site y credenciales por disciplina. Solo datos administrativos.</p></div></div>
+  <div class="card"><h3>Registrar instructor</h3>
+    <form class="inline" onsubmit="return addInst(event)">
+      <label>Nombre profesional<input type="text" id="i_nombre" required placeholder="p. ej. A. García"></label>
+      <label>Site<select id="i_site">${db.sites.map(s=>`<option value="${s.id}">${esc(s.nombre)}</option>`).join('')}</select></label>
+      <label>Disciplina inicial<select id="i_disc">${DISCIPLINAS.map(d=>`<option>${d}</option>`).join('')}</select></label>
+      <label>Vence<input type="date" id="i_vence" required></label>
+      <button class="btn btn-primary" type="submit">Agregar instructor</button>
+    </form>
+  </div>
+  <div class="card"><h3>Plantilla (${rows.length})</h3>${tabla}</div>`;
+},
+
+/* ---------- 5 · CUOTAS ---------- */
+cuotas(){
+  const rows = [...db.cuotas].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  const pend = rows.filter(q=>q.estatus==='pendiente').length;
+  const tabla = rows.length ? `<table>
+    <thead><tr><th>Site</th><th>Concepto</th><th>Periodo</th><th>Estatus</th><th></th></tr></thead>
+    <tbody>${rows.map(q=>`<tr>
+      <td>${esc(siteName(q.site))}</td><td>${esc(q.concepto)}</td><td>${fmtFecha(q.fecha)}</td>
+      <td>${q.estatus==='pagada'?'<span class="chip chip-verde">Pagada</span>':'<span class="chip chip-amarillo">Pendiente</span>'}</td>
+      <td style="white-space:nowrap">
+        ${q.estatus==='pendiente'?`<button class="btn btn-green btn-sm" onclick="pagarCuota('${q.id}')">Marcar pagada</button>`:''}
+        <button class="btn btn-danger-ghost btn-sm" onclick="delCuota('${q.id}')">Eliminar</button></td></tr>`).join('')}</tbody></table>`
+    : `<div class="empty">Sin cuotas registradas.</div>`;
+  return `
+  <div class="topbar"><div><h2>Cuotas</h2><p>Control de cuotas por site. ${pend?`<strong>${pend} pendiente(s).</strong>`:''} Por diseño no se registran montos: el detalle financiero vive en tu sistema contable.</p></div></div>
+  <div class="card"><h3>Registrar cuota</h3>
+    <form class="inline" onsubmit="return addCuota(event)">
+      <label>Site<select id="q_site">${db.sites.map(s=>`<option value="${s.id}">${esc(s.nombre)}</option>`).join('')}</select></label>
+      <label>Concepto<input type="text" id="q_conc" required placeholder="p. ej. Cuota anual"></label>
+      <label>Periodo<input type="date" id="q_fecha" required></label>
+      <label>Estatus<select id="q_est"><option value="pendiente">Pendiente</option><option value="pagada">Pagada</option></select></label>
+      <button class="btn btn-primary" type="submit">Agregar</button>
+    </form>
+  </div>
+  <div class="card"><h3>Registro</h3>${tabla}</div>`;
+},
+
+/* ---------- 6 · RECORDATORIOS ---------- */
+recordatorios(){
+  const rows = credenciales().filter(r=>estado(r.cred.vence)!=='verde').sort((a,b)=>diasPara(a.cred.vence)-diasPara(b.cred.vence));
+  const tabla = rows.length ? `<table>
+    <thead><tr><th>Instructor</th><th>Site</th><th>Disciplina</th><th>Vence</th><th>Estado</th><th>Acción</th></tr></thead>
+    <tbody>${rows.map(r=>{
+      const est=estado(r.cred.vence);
+      return `<tr><td><strong>${esc(r.inst.nombre)}</strong></td><td>${esc(siteName(r.inst.site))}</td>
+      <td><span class="chip chip-neutral">${r.cred.disciplina}</span></td><td>${fmtFecha(r.cred.vence)}</td><td>${chip(est)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="borrador('${r.inst.id}','${r.cred.disciplina}')">Generar borrador</button></td></tr>`;
+    }).join('')}</tbody></table>`
+    : `<div class="empty">Sin casos 🟡 ni 🔴: la red está al corriente. 🎉</div>`;
+  return `
+  <div class="topbar"><div><h2>Recordatorios</h2><p>Casos amarillos y rojos con generador de borradores de comunicación.</p></div></div>
+  <div class="note warn"><strong>Regla del workflow:</strong> los borradores son propuestas. Toda comunicación se revisa, se ajusta y se firma por la coordinación antes de enviarse. Los casos 🔴 se cotejan primero contra el AHA Instructor Network.</div>
+  <div class="card">${tabla}</div>`;
+},
+
+/* ---------- 7 · REPORTES ---------- */
+reportes(){
+  const rows = credenciales();
+  const c={verde:0,amarillo:0,rojo:0}; rows.forEach(r=>c[estado(r.cred.vence)]++);
+  const porSite = db.sites.map(s=>{
+    const cr = rows.filter(r=>r.inst.site===s.id);
+    return {n:s.nombre, total:cr.length, rojo:cr.filter(r=>estado(r.cred.vence)==='rojo').length, amar:cr.filter(r=>estado(r.cred.vence)==='amarillo').length};
+  });
+  const rojosNoVerif = rows.filter(r=>estado(r.cred.vence)==='rojo' && !r.cred.verificado).length;
+  const fecha = HOY().toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
+  const reporte =
+`REPORTE EJECUTIVO · SEMÁFORO DE VIGENCIAS
+Fecha del ciclo: ${fecha}
+Red: ${db.sites.length} Training Sites · ${db.instructores.length} instructores · ${rows.length} credenciales
+
+SEMÁFORO GLOBAL
+  🟢 Vigentes: ${c.verde}
+  🟡 Por vencer (≤90 días): ${c.amarillo}
+  🔴 Vencidas: ${c.rojo}
+
+POR TRAINING SITE
+${porSite.map(s=>`  · ${s.n}: ${s.total} credenciales — ${s.rojo} vencidas, ${s.amar} por vencer`).join('\n') || '  (sin sites)'}
+
+ACCIONES PRIORITARIAS
+  1. Cotejar contra AHA Instructor Network los ${c.rojo} casos vencidos (${rojosNoVerif} aún sin cotejo).
+  2. Emitir recordatorios de renovación para los ${c.amarillo} casos por vencer.
+  3. Programar cursos de actualización según demanda por disciplina.
+
+CONTROL DE CALIDAD DEL CICLO
+  · Conteo cuadrado: verde + amarillo + rojo = ${c.verde+c.amarillo+c.rojo} = total de credenciales (${rows.length}) ${c.verde+c.amarillo+c.rojo===rows.length?'✔':'✘ REVISAR'}
+  · Verificación humana pendiente en casos rojos: ${rojosNoVerif}
+
+Nota: reporte generado por la herramienta administrativa del workflow.
+Ningún dato de paciente (PHI) forma parte de esta base.
+Las decisiones y comunicaciones derivadas requieren revisión y firma de la coordinación.`;
+
+  return `
+  <div class="topbar"><div><h2>Reportes y respaldo</h2><p>Reporte ejecutivo del ciclo, exportación de datos y respaldo/restauración de la base.</p></div>
+    <div class="top-actions">
+      <button class="btn btn-green" onclick="copiarReporte()">Copiar reporte</button>
+      <button class="btn btn-ghost" onclick="exportCSV()">Exportar CSV</button>
+      <button class="btn btn-ghost" onclick="exportJSON()">Respaldo JSON</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">Restaurar respaldo</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    </div>
+  </div>
+  <div class="note">El respaldo JSON responde a la limitación conocida de localStorage: exporta la base completa cada semana y guárdala en tu Drive. Restaurarla toma un clic.</div>
+  <div class="card"><h3>Reporte ejecutivo del ciclo</h3><div class="report-box" id="reporteBox">${esc(reporte)}</div></div>`;
+},
+};
+
+/* ============================================================ ACCIONES */
+function addSite(e){ e.preventDefault();
+  db.sites.push({id:uid(), nombre:v('s_nombre'), ciudad:v('s_ciudad'), coordinador:v('s_coord')});
+  save(); render(); toast('Site agregado'); return false; }
+function delSite(id){ if(!confirm('¿Eliminar este site? Sus instructores quedarán sin site asignado.')) return;
+  db.sites=db.sites.filter(s=>s.id!==id); save(); render(); }
+function addCurso(e){ e.preventDefault();
+  db.cursos.push({id:uid(), fecha:v('c_fecha'), disciplina:v('c_disc'), site:v('c_site'), instructor:v('c_inst'), participantes:+v('c_part')||null});
+  save(); render(); toast('Curso registrado'); return false; }
+function delCurso(id){ db.cursos=db.cursos.filter(c=>c.id!==id); save(); render(); }
+function addInst(e){ e.preventDefault();
+  db.instructores.push({id:uid(), nombre:v('i_nombre'), site:v('i_site'), credenciales:[{disciplina:v('i_disc'), vence:v('i_vence'), verificado:false}]});
+  save(); render(); toast('Instructor agregado'); return false; }
+function delInst(id){ if(!confirm('¿Eliminar instructor y sus credenciales?')) return;
+  db.instructores=db.instructores.filter(i=>i.id!==id); save(); render(); }
+function addCuota(e){ e.preventDefault();
+  db.cuotas.push({id:uid(), site:v('q_site'), concepto:v('q_conc'), fecha:v('q_fecha'), estatus:v('q_est')});
+  save(); render(); toast('Cuota registrada'); return false; }
+function pagarCuota(id){ const q=db.cuotas.find(x=>x.id===id); if(q){q.estatus='pagada'; save(); render();} }
+function delCuota(id){ db.cuotas=db.cuotas.filter(q=>q.id!==id); save(); render(); }
+function toggleVerif(instId, disc){ const i=db.instructores.find(x=>x.id===instId);
+  const cr=(i?.credenciales||[]).find(x=>x.disciplina===disc); if(cr){cr.verificado=!cr.verificado; save(); render();} }
+function v(id){ return document.getElementById(id).value.trim(); }
+
+/* ---------- Modal: agregar credencial ---------- */
+function modalCred(instId){
+  const i = db.instructores.find(x=>x.id===instId);
+  openModal(`<h3>Agregar credencial · ${esc(i.nombre)}</h3>
+    <form class="inline" onsubmit="return addCred(event,'${instId}')">
+      <label>Disciplina<select id="m_disc">${DISCIPLINAS.map(d=>`<option>${d}</option>`).join('')}</select></label>
+      <label>Vence<input type="date" id="m_vence" required></label>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+    </form>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cerrar</button></div>`);
+}
+function addCred(e, instId){ e.preventDefault();
+  const i=db.instructores.find(x=>x.id===instId);
+  i.credenciales=i.credenciales||[];
+  i.credenciales=i.credenciales.filter(c=>c.disciplina!==v('m_disc'));
+  i.credenciales.push({disciplina:v('m_disc'), vence:v('m_vence'), verificado:false});
+  save(); closeModal(); render(); toast('Credencial guardada'); return false; }
+
+/* ---------- Borrador de recordatorio ---------- */
+function borrador(instId, disc){
+  const i = db.instructores.find(x=>x.id===instId);
+  const cr = i.credenciales.find(c=>c.disciplina===disc);
+  const est = estado(cr.vence), d = diasPara(cr.vence);
+  const cuerpo = est==='rojo'
+? `[BORRADOR · requiere revisión y firma de la coordinación]
+[Antes de enviar: cotejar el estatus contra el AHA Instructor Network]
+
+Asunto: Credencial ${disc} vencida — pausa de actividad como instructor
+
+Estimado equipo de ${siteName(i.site)}:
+
+En la auditoría de vigencias de esta semana identificamos que la credencial ${disc} del instructor ${i.nombre} aparece vencida desde el ${fmtFecha(cr.vence)} (${Math.abs(d)} días).
+
+Mientras se regulariza, el instructor no debe figurar como instructor de cursos ${disc} de la red. Con gusto los apoyamos para programar su proceso de renovación a la brevedad.
+
+Quedo atento para coordinar los siguientes pasos.
+
+Saludos cordiales,
+Coordinación · AHA Training Central`
+: `[BORRADOR · requiere revisión y firma de la coordinación]
+
+Asunto: Renovación ${disc} — vence en ${d} días
+
+Estimado equipo de ${siteName(i.site)}:
+
+La credencial ${disc} del instructor ${i.nombre} vence el ${fmtFecha(cr.vence)} (en ${d} días). Para evitar interrupciones en la programación de cursos, sugerimos iniciar el proceso de renovación desde ahora.
+
+Compártannos fechas tentativas y con gusto coordinamos.
+
+Saludos cordiales,
+Coordinación · AHA Training Central`;
+
+  openModal(`<h3>Borrador de comunicación</h3>
+    <div class="note warn">Propuesta generada por la herramienta. Revísala, ajústala y fírmala antes de enviar. ${est==='rojo'?'<strong>Caso 🔴: coteja primero contra el AHA Instructor Network.</strong>':''}</div>
+    <textarea id="draftText">${esc(cuerpo)}</textarea>
+    <div class="modal-actions">
+      <button class="btn btn-green" onclick="copiar('draftText')">Copiar texto</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
+    </div>`);
+}
+
+/* ---------- Reportes / respaldo ---------- */
+function copiarReporte(){ const t=document.getElementById('reporteBox').innerText;
+  navigator.clipboard.writeText(t).then(()=>toast('Reporte copiado al portapapeles')); }
+function copiar(id){ const el=document.getElementById(id);
+  navigator.clipboard.writeText(el.value||el.innerText).then(()=>toast('Copiado al portapapeles')); }
+function exportCSV(){
+  const rows=[['Instructor','Site','Disciplina','Vence','Dias','Estado','VerificadoAHA']];
+  credenciales().forEach(r=>rows.push([r.inst.nombre, siteName(r.inst.site), r.cred.disciplina, r.cred.vence, diasPara(r.cred.vence), estado(r.cred.vence), r.cred.verificado?'si':'no']));
+  descargar(rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n'), 'vigencias.csv', 'text/csv');
+}
+function exportJSON(){ descargar(JSON.stringify(db,null,2), `respaldo-semaforo-${new Date().toISOString().slice(0,10)}.json`, 'application/json'); }
+function importJSON(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const data=JSON.parse(r.result);
+      if(!data.sites||!data.instructores) throw 0;
+      db=data; save(); render(); toast('Respaldo restaurado');
+    }catch(e){ toast('El archivo no es un respaldo válido'); } };
+  r.readAsText(f); ev.target.value='';
+}
+function descargar(contenido, nombre, tipo){
+  const blob=new Blob([contenido],{type:tipo}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=nombre; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ---------- Modal helpers ---------- */
+function openModal(html){ document.getElementById('modalBox').innerHTML=html; document.getElementById('modalBg').classList.add('open'); }
+function closeModal(){ document.getElementById('modalBg').classList.remove('open'); }
+document.getElementById('modalBg').addEventListener('click', e=>{ if(e.target.id==='modalBg') closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+render();
+</script>
+</body>
+</html>
